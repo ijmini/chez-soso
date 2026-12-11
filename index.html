@@ -159,6 +159,13 @@
     .parallax-ambience { transform: scale(1.035); }
     .strip { position: relative; z-index: 1; display: flex; justify-content: center; gap: clamp(25px, 7vw, 100px); padding: 18px 24px; background: rgba(242, 197, 28, .96); color: #171714; font-size: 11px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
     .strip span::before { content: "✳"; padding-right: 10px; font-size: 13px; }
+    .daily-menu { max-width: 900px; margin: 0 auto; padding: 64px 6% 0; }
+    .daily-menu[hidden] { display: none; }
+    .daily-menu-card { padding: clamp(22px, 4vw, 36px); border: 1px solid var(--card-border); border-left: 4px solid #a17d00; border-radius: 6px; background: var(--card); box-shadow: 0 12px 35px rgba(23, 23, 20, .08); }
+    .daily-menu-card .eyebrow { margin-bottom: 10px; color: #a17d00; }
+    .daily-menu-card h2 { margin-bottom: 18px; }
+    .daily-menu-text { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .daily-menu-updated { display: block; margin-top: 16px; color: var(--muted); font-size: 12px; }
     .menu-section { max-width: 1160px; margin: auto; padding: 112px 6% 120px; }
     .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 42px; }
     .section-heading .eyebrow { margin-bottom: 11px; color: #a17d00; }
@@ -532,6 +539,7 @@
           </svg>
         </summary>
         <div class="dropdown-panel">
+          <a href="#menu-du-jour">Menu du jour</a>
           <a href="#carte">La carte</a>
           <a href="#boissons">Boissons</a>
           <a href="#experience">L'expérience Chez Soso</a>
@@ -564,6 +572,14 @@
     <div class="strip" aria-label="Spécialités">
       <span>Grillades</span><span>Saveurs d'Afrique</span><span>Boissons</span>
     </div>
+    <section class="daily-menu" id="menu-du-jour" aria-labelledby="daily-menu-title" hidden>
+      <article class="daily-menu-card">
+        <p class="eyebrow">À découvrir aujourd’hui</p>
+        <h2 id="daily-menu-title">Menu du jour</h2>
+        <p class="daily-menu-text" id="daily-menu-text" aria-live="polite"></p>
+        <time class="daily-menu-updated" id="daily-menu-updated"></time>
+      </article>
+    </section>
     <section class="menu-section" id="carte">
       <div class="section-heading">
         <div><p class="eyebrow">La carte</p><h2>À chacun son envie.</h2></div>
@@ -1200,6 +1216,36 @@
         menuToggle.focus();
       }
     });
+
+    async function loadDailyMenu() {
+      const section = document.querySelector('#menu-du-jour');
+      const text = document.querySelector('#daily-menu-text');
+      const updated = document.querySelector('#daily-menu-updated');
+
+      try {
+        const response = await fetch('/api/daily-menu', { cache: 'no-store' });
+        if (!response.ok) throw new Error('The daily menu is unavailable.');
+        const menu = await response.json();
+        if (typeof menu.text !== 'string' || !menu.text.trim()) return;
+
+        text.textContent = menu.text;
+        if (menu.updatedAt) {
+          const updatedAt = new Date(menu.updatedAt);
+          if (!Number.isNaN(updatedAt.getTime())) {
+            updated.dateTime = updatedAt.toISOString();
+            updated.textContent = `Mis à jour le ${new Intl.DateTimeFormat('fr-GA', {
+              dateStyle: 'long',
+              timeStyle: 'short'
+            }).format(updatedAt)}`;
+          }
+        }
+        section.hidden = false;
+      } catch {
+        text.textContent = 'Le menu du jour est momentanément indisponible.';
+        section.hidden = false;
+      }
+    }
+    loadDailyMenu();
 
     const cart = new Map();
     const cartCount = document.querySelector('.cart-count');

@@ -5,10 +5,13 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 
 test('inline page scripts are valid JavaScript', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
-    .map((match) => match[1])
-    .filter((script) => script.trim());
+  const pages = ['index.html', 'admin.html'];
+  const scripts = pages.flatMap((page) => {
+    const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+    return [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
+      .map((match) => match[1])
+      .filter((script) => script.trim());
+  });
 
   assert.ok(scripts.length > 0);
   scripts.forEach((script) => new vm.Script(script));
