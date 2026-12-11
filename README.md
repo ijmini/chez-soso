@@ -12,6 +12,7 @@ et WhatsApp.
 - Menu burger dans l’en-tête regroupant Explorer, le thème et le contact.
 - Présentation responsive des grillades, des plats africains, des accompagnements et des boissons.
 - Menus textuels repliables pour garder l'aperçu compact, avec les visuels originaux accessibles en complément.
+- Menu du jour publié en texte depuis une page d'administration protégée.
 - Chargement progressif des plats et accompagnements avec le bouton « Afficher les suivants ».
 - Panier et commande WhatsApp accessibles depuis la barre de navigation, avec message prérempli, horaires en temps réel et réservation de salle.
 - Panier de plats avec commande WhatsApp préremplie, horaires en temps réel et formulaire de réservation de salle.
@@ -30,8 +31,8 @@ et WhatsApp.
 
 ## Technologies
 
-HTML5, CSS3 et JavaScript natifs, avec deux fonctions serverless Node.js pour la
-configuration et la validation Turnstile. Aucun package npm n'est requis.
+HTML5, CSS3 et JavaScript natifs, avec des fonctions serverless Node.js pour le
+menu du jour et la validation Turnstile, ainsi que le SDK Vercel Blob.
 
 ## Tests
 
@@ -42,6 +43,8 @@ node --test .\tests\*.test.js
 ## Lancer le site
 
 Les fichiers médias doivent rester dans le dossier `assets`.
+L'administration et le stockage du menu du jour nécessitent le déploiement sur
+Vercel avec les variables d'environnement décrites ci-dessous.
 
 Pour un aperçu local, ouvrez `index.html` dans un navigateur. Vous pouvez aussi
 lancer un serveur HTTP local depuis le dossier du projet :
@@ -55,6 +58,20 @@ Ouvrez ensuite <http://localhost:8000>.
 La vérification anti-robot requiert les fonctions Vercel ; le serveur statique
 `py -m http.server` ne les exécute pas. Pour tester en local, utilisez `vercel dev`
 avec les clés de test Turnstile et `TURNSTILE_HOSTNAME=localhost`.
+
+## Administration du menu du jour
+
+Créez un stockage **Vercel Blob** lié au projet, puis configurez ces variables
+dans **Project Settings → Environment Variables** :
+
+- `BLOB_READ_WRITE_TOKEN` : jeton de lecture/écriture fourni par Vercel Blob.
+- `ADMIN_PASSWORD` : mot de passe fort réservé à l'administration.
+
+Après redéploiement, ouvrez `/admin.html` et connectez-vous. La session expire
+après 8 heures. Saisissez ensuite le texte et choisissez **Téléverser le menu**.
+Le contenu est enregistré dans Vercel Blob et publié sur la page d'accueil ; les
+visiteurs n'ont pas accès à l'administration. Le menu actuel peut être remplacé
+en téléversant un nouveau texte.
 
 ## Configuration anti-robot sur Vercel
 
@@ -72,9 +89,13 @@ la configuration ou la vérification Turnstile est indisponible.
 
 ```text
 index.html
+admin.html
 README.md
 LICENSE
+package.json
 api/
+  admin-auth.js
+  daily-menu.js
   turnstile-config.js
   verify-turnstile.js
 tests/
