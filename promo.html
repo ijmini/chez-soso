@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf0">
+  <meta name="description" content="Célébrez un an de Chez SoSo avec un buffet spécial le samedi 26 décembre à 12 h. 6 000 F par personne, cocktail de bienvenue offert.">
+  <title>Chez SoSo — Promotion de fin d'année</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #fff; color: #222; }
+
+    .promo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 3rem auto;
+      padding: 2rem;
+      background: #fffaf0;
+      border: 2px solid #c9a227;
+      border-radius: 16px;
+    }
+    .promo__badge {
+      display: inline-block;
+      margin-bottom: .8rem;
+      padding: .3rem .9rem;
+      border-radius: 999px;
+      background: #14451f;
+      color: #f2c94c;
+      font-size: .85rem;
+    }
+    .promo h1 { margin: 0 0 .6rem; color: #14451f; font-size: 2rem; }
+    .promo__btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: .8rem 1.4rem;
+      border-radius: 999px;
+      background: #14451f;
+      color: #f2c94c;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .promo__btn:hover { background: #0e3316; }
+    .promo__visuel { border: 0; padding: 0; background: none; cursor: zoom-in; }
+    .promo__visuel:focus-visible, .modal__fermer:focus-visible, .promo__btn:focus-visible {
+      outline: 3px solid #c9a227;
+      outline-offset: 4px;
+    }
+    .promo__visuel img {
+      display: block;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.2);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(0,0,0,.75);
+    }
+    .modal[hidden] { display: none; }
+    .modal__contenu {
+      position: relative;
+      max-width: 480px;
+      max-height: 95vh;
+      overflow-y: auto;
+      padding: 1rem;
+      border-radius: 12px;
+      background: #fff;
+      text-align: center;
+    }
+    .modal__contenu img { display: block; width: 100%; border-radius: 8px; }
+    .modal__fermer {
+      position: absolute;
+      top: .3rem;
+      right: .6rem;
+      border: 0;
+      background: #fff;
+      color: #222;
+      font-size: 2rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .promo { grid-template-columns: 1fr; margin: 1.5rem 1rem; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="promo" class="promo" aria-labelledby="promo-titre">
+      <div class="promo__texte">
+        <span class="promo__badge">Fêtes de fin d'année</span>
+        <h1 id="promo-titre">Un an déjà, ça se célèbre !</h1>
+        <p>
+          Buffet spécial le <strong>samedi 26 décembre</strong> à partir de
+          <strong>12 h</strong> au prix de <strong>6 000 F</strong>.
+          Cocktail de bienvenue offert.
+        </p>
+        <a href="tel:+24177233838" class="promo__btn">Réserver : 077 23 38 38</a>
+      </div>
+
+      <button class="promo__visuel" id="ouvrirAffiche" type="button" aria-label="Agrandir l'affiche">
+        <img src="assets/promo-fin-annee.jpg"
+             alt="Invitation Chez SoSo : buffet spécial du samedi 26 décembre à 12 h, 6 000 F, cocktail offert"
+             fetchpriority="high">
+      </button>
+    </section>
+  </main>
+
+  <div class="modal" id="modalPromo" hidden>
+    <div class="modal__contenu" role="dialog" aria-modal="true" aria-label="Promotion de fin d'année">
+      <button class="modal__fermer" id="fermerModal" type="button" aria-label="Fermer">&times;</button>
+      <img src="assets/promo-fin-annee.jpg" alt="Affiche de la promotion de fin d'année Chez SoSo">
+      <a href="tel:+24177233838" class="promo__btn">Réserver maintenant</a>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('modalPromo');
+    const ouvrirAffiche = document.getElementById('ouvrirAffiche');
+    const fermerModal = document.getElementById('fermerModal');
+    let declencheurModal = null;
+
+    const ouvrir = (declencheur = document.activeElement) => {
+      declencheurModal = declencheur;
+      modal.hidden = false;
+      fermerModal.focus();
+    };
+    const fermer = () => {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      if (declencheurModal instanceof HTMLElement) declencheurModal.focus();
+      try { sessionStorage.setItem('promoVue', '1'); } catch (e) {}
+    };
+
+    ouvrirAffiche.addEventListener('click', ouvrir);
+    fermerModal.addEventListener('click', fermer);
+    modal.addEventListener('click', e => { if (e.target === modal) fermer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+
+    let dejaVu = false;
+    try { dejaVu = !!sessionStorage.getItem('promoVue'); } catch (e) {}
+    if (!dejaVu) setTimeout(() => ouvrir(ouvrirAffiche), 1500);
+  </script>
+</body>
+</html>

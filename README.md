@@ -8,6 +8,7 @@ et WhatsApp.
 ## Fonctionnalités
 
 - Écran de lancement animé « Chez SoSo ».
+- Page promotionnelle autonome `promo.html` avec l'affiche de fin d'année agrandissable.
 - Section « L’expérience Chez Soso » et espacements augmentés pour une landing page plus ample.
 - Menu burger dans l’en-tête regroupant Explorer, le thème et le contact.
 - Présentation responsive des grillades, des plats africains, des accompagnements et des boissons.
@@ -89,6 +90,7 @@ la configuration ou la vérification Turnstile est indisponible.
 
 ```text
 index.html
+promo.html
 admin.html
 README.md
 LICENSE
@@ -109,6 +111,7 @@ assets/
   mascotte.png
   menu-boissons.png
   menu-grillades-plats-africains.png
+  promo-fin-annee.jpg
 ```
 
 ## Contact
