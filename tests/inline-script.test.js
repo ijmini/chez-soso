@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 
 test('inline page scripts are valid JavaScript', () => {
-  const pages = ['index.html', 'admin.html'];
+  const pages = ['index.html', 'admin.html', 'promo.html'];
   const scripts = pages.flatMap((page) => {
     const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
     return [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
